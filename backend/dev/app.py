@@ -1,5 +1,5 @@
 import os
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from flask_cors import CORS
 from pymongo import MongoClient
 from dotenv import load_dotenv
@@ -11,6 +11,7 @@ CORS(app)
 
 MONGO_URI = os.getenv("MONGO_URI")
 PORT = int(os.getenv("PORT", 3001))
+API_KEY = os.getenv("API_KEY")
 
 @app.after_request
 def add_security_headers(response):
@@ -20,8 +21,12 @@ def add_security_headers(response):
 
 @app.route("/dev", methods=["GET"])
 def dev_status():
+    client_key = request.headers.get("X-API-Key")
+    if not API_KEY or client_key != API_KEY:
+        return jsonify({"error": "Unauthorized: Invalid or missing API Key"}), 401
+
     db_status = "Not configured"
-    if MONGO_URI and "your_dev_mongodb_uri" not in MONGO_URI:
+    if MONGO_URI:
         try:
             client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=2000)
             client.admin.command("ping")
@@ -33,6 +38,7 @@ def dev_status():
         "environment": "development",
         "port": PORT,
         "database": db_status,
+        "auth": "Verified",
         "message": "Development API is running"
     })
 

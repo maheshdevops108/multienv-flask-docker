@@ -10,6 +10,8 @@ app = Flask(__name__)
 PORT = int(os.getenv("PORT", 3000))
 DEV_API_URL = os.getenv("DEV_API_URL", "http://backend-dev:3001/dev")
 PROD_API_URL = os.getenv("PROD_API_URL", "http://backend-prod:3002/prod")
+DEV_API_KEY = os.getenv("DEV_API_KEY")
+PROD_API_KEY = os.getenv("PROD_API_KEY")
 
 HTML_TEMPLATE = """
 <!DOCTYPE html>
@@ -40,12 +42,12 @@ HTML_TEMPLATE = """
 @app.route("/")
 def index():
     try:
-        dev_data = requests.get(DEV_API_URL, timeout=3).json()
+        dev_data = requests.get(DEV_API_URL, headers={"X-API-Key": DEV_API_KEY}, timeout=3).json()
     except Exception as e:
         dev_data = {"error": str(e)}
 
     try:
-        prod_data = requests.get(PROD_API_URL, timeout=3).json()
+        prod_data = requests.get(PROD_API_URL, headers={"X-API-Key": PROD_API_KEY}, timeout=3).json()
     except Exception as e:
         prod_data = {"error": str(e)}
 
@@ -53,3 +55,4 @@ def index():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=PORT)
+
